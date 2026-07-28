@@ -1,0 +1,523 @@
+/* ============================================================
+   Bustour Düsseldorf – Führungswissen
+   Gestaltung: Liniennetz-Prinzip. Die Tour ist eine Strecke,
+   also wird sie auch wie eine Strecke gesetzt: eine Linie,
+   Halte, Farben je Etappe.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* Grundfarben – Rheinnebel und Brückenstahl */
+  --nebel:      #EDF0F2;
+  --nebel-tief: #E2E7EA;
+  --weiss:      #FFFFFF;
+  --tinte:      #10202B;
+  --tinte-weich:#3D5563;
+  --linie:      #C7D2D8;
+
+  /* Etappenfarben – jede aus dem Inhalt abgeleitet */
+  --e1: #B23A2E;  /* Klinkerrot des Ehrenhofs      */
+  --e2: #16697A;  /* Rheinpetrol                    */
+  --e3: #2C5AA0;  /* Landtagsblau                   */
+  --e4: #C87A16;  /* Hafenbernstein                 */
+  --e5: #4C7A2C;  /* Rasengleis-Grün                */
+  --e6: #DD6512;  /* Tachibana-Orange (KAMI-Leuchten)*/
+  --e7: #6E3D86;  /* Königs-Violett                 */
+
+  --akzent: var(--e2);
+  --akzent-hell: #E3EDF0;
+  /* Textvariante der Etappenfarbe: dunkler, damit kleine Schrift auf
+     hellem Grund mindestens 4,5:1 Kontrast erreicht. */
+  --akzent-text: #125765;
+
+  --schrift-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --schrift-text: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --schrift-daten: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+
+  --rand: 12px;
+  --schatten: 0 1px 2px rgba(16,32,43,.06), 0 8px 24px -12px rgba(16,32,43,.18);
+  --breite: 62rem;
+}
+
+/* Etappenfarbe pro Seite setzen */
+body[data-etappe="1"] { --akzent: var(--e1); --akzent-hell: #F7E9E7; --akzent-text: #8C2B21; }
+body[data-etappe="2"] { --akzent: var(--e2); --akzent-hell: #E1EDEF; --akzent-text: #125765; }
+body[data-etappe="3"] { --akzent: var(--e3); --akzent-hell: #E6ECF7; --akzent-text: #244880; }
+body[data-etappe="4"] { --akzent: var(--e4); --akzent-hell: #FAEEDC; --akzent-text: #855009; }
+body[data-etappe="5"] { --akzent: var(--e5); --akzent-hell: #E9F1E3; --akzent-text: #3B6122; }
+body[data-etappe="6"] { --akzent: var(--e6); --akzent-hell: #FCEADF; --akzent-text: #97450A; }
+body[data-etappe="7"] { --akzent: var(--e7); --akzent-hell: #EFE7F3; --akzent-text: #5C3270; }
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--nebel);
+  color: var(--tinte);
+  font-family: var(--schrift-text);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+}
+
+/* Kein Element darf seitlich aus dem Inhaltsbereich ragen. */
+main, .seitenwechsel, .kopf__innen, .fuss__innen { overflow-x: clip; }
+main > *, .halt > *, .seitenkopf > * { max-width: 100%; }
+pre, code, td, th { overflow-wrap: break-word; }
+
+img { max-width: 100%; display: block; }
+a { color: var(--akzent-text); }
+
+.skip {
+  position: absolute; top: .5rem; left: .5rem; z-index: 100;
+  background: var(--tinte); color: #fff; padding: .7rem 1.1rem; border-radius: 8px;
+  clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap;
+}
+.skip:focus { clip-path: none; width: auto; height: auto; overflow: visible; }
+
+:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+
+/* ---------- Kopf ---------- */
+.kopf {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--linie);
+}
+.kopf__innen {
+  max-width: var(--breite); margin: 0 auto;
+  display: flex; align-items: center; gap: 1rem;
+  padding: .6rem 1.1rem;
+}
+.marke {
+  font-family: var(--schrift-display);
+  font-weight: 800; font-size: 1.02rem; letter-spacing: -.02em;
+  color: var(--tinte); text-decoration: none; line-height: 1.15;
+}
+.marke span {
+  display: block; font-family: var(--schrift-daten);
+  font-size: .72rem; font-weight: 500; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--tinte-weich);
+}
+.menue-schalter {
+  margin-left: auto; background: var(--nebel); border: 1px solid var(--linie);
+  border-radius: 8px; padding: .5rem .8rem; font-family: var(--schrift-daten);
+  font-size: .78rem; cursor: pointer; color: var(--tinte);
+}
+.menue-schalter:hover { background: var(--nebel-tief); }
+
+.menue {
+  display: none;
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: var(--weiss); border-bottom: 1px solid var(--linie);
+  padding: .6rem 1.1rem 1rem;
+  box-shadow: var(--schatten);
+  max-height: calc(100vh - 4rem); overflow-y: auto; overflow-x: hidden;
+}
+.menue.offen { display: block; }
+.menue ul { list-style: none; margin: 0 auto; padding: 0; max-width: var(--breite); }
+.menue li + li { border-top: 1px solid var(--nebel-tief); }
+.menue a {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .68rem .2rem; text-decoration: none; color: var(--tinte);
+  font-weight: 600;
+}
+.menue a:hover { color: var(--akzent-text); }
+.menue a[aria-current="page"] { color: var(--akzent-text); }
+.menue .pkt {
+  width: 11px; height: 11px; border-radius: 50%; flex: none;
+  background: var(--linie); border: 2px solid var(--weiss);
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+.menue__kurz {
+  font-family: var(--schrift-daten); font-size: .72rem;
+  color: var(--tinte-weich); margin-left: auto;
+}
+.menue__lang { min-width: 0; }
+
+/* ---------- Linienband unter dem Kopf ---------- */
+.linienband { display: flex; height: 5px; }
+.linienband span { flex: 1; opacity: .35; }
+.linienband span.aktiv { opacity: 1; }
+.lb1 { background: var(--e1); } .lb2 { background: var(--e2); }
+.lb3 { background: var(--e3); } .lb4 { background: var(--e4); }
+.lb5 { background: var(--e5); } .lb6 { background: var(--e6); }
+.lb7 { background: var(--e7); }
+
+/* ---------- Grundraster ---------- */
+main { max-width: var(--breite); margin: 0 auto; padding: 0 1.1rem 3rem; }
+
+.seitenkopf { padding: 2.2rem 0 1.4rem; }
+.kmplatte {
+  display: inline-block; margin: 0 0 .9rem;
+  font-family: var(--schrift-daten); font-size: .76rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  background: var(--weiss); color: var(--akzent-text);
+  border: 1px solid var(--linie); border-left: 4px solid var(--akzent);
+  padding: .32rem .7rem;
+}
+h1 {
+  font-family: var(--schrift-display); font-weight: 800;
+  font-size: clamp(1.9rem, 5.4vw, 3rem); line-height: 1.04;
+  letter-spacing: -.03em; margin: 0 0 .7rem;
+  text-wrap: balance;
+}
+.lead {
+  font-size: 1.15rem; color: var(--tinte-weich); max-width: 42rem;
+  margin: 0 0 1.2rem;
+}
+
+h2 {
+  font-family: var(--schrift-display); font-weight: 700;
+  font-size: clamp(1.35rem, 3.4vw, 1.75rem); line-height: 1.15;
+  letter-spacing: -.02em; margin: 0 0 .6rem;
+  text-wrap: balance;
+}
+h3 {
+  font-family: var(--schrift-display); font-weight: 700;
+  font-size: 1.08rem; margin: 1.6rem 0 .4rem; letter-spacing: -.01em;
+}
+p { margin: 0 0 .9rem; }
+strong { font-weight: 700; }
+
+/* Stationen-Schnellwahl */
+.halte-liste { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0 0 .5rem; }
+.halte-liste a {
+  display: inline-block; text-decoration: none;
+  background: var(--weiss); border: 1px solid var(--linie);
+  border-radius: 999px; padding: .3rem .8rem;
+  font-size: .86rem; font-weight: 600; color: var(--tinte);
+}
+.halte-liste a:hover { border-color: var(--akzent); color: var(--akzent-text); }
+
+/* ---------- Die Strecke (Schiene mit Halten) ---------- */
+.strecke { position: relative; padding-left: 2.1rem; }
+.strecke::before {
+  content: ""; position: absolute; left: 6px; top: .8rem; bottom: 2rem;
+  width: 4px; background: var(--akzent); opacity: .25; border-radius: 2px;
+}
+.halt { position: relative; margin: 0 0 2.6rem; }
+.halt::before {
+  content: ""; position: absolute; left: -2.1rem; top: .55rem;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--weiss); border: 4px solid var(--akzent);
+}
+.halt__nr {
+  font-family: var(--schrift-daten); font-size: .76rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--akzent-text); margin: 0 0 .25rem;
+}
+
+/* ---------- Bausteine ---------- */
+.kurz {
+  background: var(--weiss); border: 1px solid var(--linie);
+  border-radius: var(--rand); padding: .95rem 1.1rem;
+  margin: 0 0 1.1rem; box-shadow: var(--schatten);
+}
+.kurz p { margin: 0; }
+.kurz b {
+  display: block; font-family: var(--schrift-daten); font-size: .74rem;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--tinte-weich); margin-bottom: .35rem; font-weight: 600;
+}
+
+.sprech {
+  position: relative;
+  background: var(--akzent-hell);
+  border-radius: var(--rand);
+  border-left: 6px solid var(--akzent);
+  padding: 1.1rem 1.2rem 1.15rem;
+  margin: 1.3rem 0;
+}
+.sprech__kopf {
+  font-family: var(--schrift-daten); font-size: .72rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--akzent-text); margin: 0 0 .55rem;
+  display: block; text-wrap: balance;
+}
+.sprech p { font-size: 1.09rem; line-height: 1.6; margin: 0 0 .7rem; }
+.sprech p:last-child { margin-bottom: 0; }
+.sprech em { font-style: italic; }
+
+.regie {
+  border: 1px dashed var(--tinte-weich);
+  border-radius: var(--rand); padding: .9rem 1.1rem;
+  margin: 1.1rem 0; background: rgba(255,255,255,.55);
+}
+.regie__kopf, .spitze__kopf {
+  font-family: var(--schrift-daten); font-size: .74rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--tinte-weich); margin: 0 0 .5rem;
+}
+.regie ul, .spitze ul { margin: 0; padding-left: 1.15rem; }
+.regie li, .spitze li { margin-bottom: .4rem; }
+.regie li:last-child, .spitze li:last-child { margin-bottom: 0; }
+
+.spitze {
+  background: #FFF8E6; border: 1px solid #EBD9A8;
+  border-radius: var(--rand); padding: .9rem 1.1rem; margin: 1.1rem 0;
+}
+.spitze__kopf { color: #8A6410; }
+
+.merke {
+  background: var(--tinte); color: #E9EEF1;
+  border-radius: var(--rand); padding: 1rem 1.15rem; margin: 1.2rem 0;
+}
+.merke__kopf {
+  font-family: var(--schrift-daten); font-size: .74rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: #9DB6C2; margin: 0 0 .45rem;
+}
+.merke p:last-child, .merke ul:last-child { margin-bottom: 0; }
+.merke a { color: #9FD3E0; }
+
+.achtung {
+  background: #FDECEA; border: 1px solid #F0BDB6; border-left: 6px solid #C0392B;
+  border-radius: var(--rand); padding: .95rem 1.1rem; margin: 1.2rem 0;
+}
+.achtung__kopf {
+  font-family: var(--schrift-daten); font-size: .74rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: #A2291B; margin: 0 0 .45rem;
+}
+
+/* Zahlenchips */
+.zahlen { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.2rem; padding: 0; list-style: none; }
+.zahlen li {
+  background: var(--weiss); border: 1px solid var(--linie);
+  border-radius: 10px; padding: .5rem .75rem; min-width: 6.5rem;
+}
+.zahlen b {
+  display: block; font-family: var(--schrift-display); font-weight: 800;
+  font-size: 1.28rem; letter-spacing: -.02em; line-height: 1.1; color: var(--akzent-text);
+}
+.zahlen span { font-size: .8rem; color: var(--tinte-weich); }
+
+/* ---------- Bildplatzhalter ---------- */
+.bild {
+  position: relative; margin: 1.3rem 0; border-radius: var(--rand);
+  overflow: hidden; background: var(--weiss); border: 1px solid var(--linie);
+}
+.bild__rahmen { position: relative; aspect-ratio: 16 / 9; }
+.bild__rahmen--hoch { aspect-ratio: 4 / 5; }
+.bild img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0; transition: opacity .3s;
+  color: transparent; font-size: 0; overflow: hidden;
+}
+.bild.geladen img { opacity: 1; }
+.bild.geladen .bild__platzhalter { display: none; }
+.bild__platzhalter {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: .35rem; padding: 1.1rem;
+  background-color: var(--nebel);
+  background-image: repeating-linear-gradient(45deg,
+      rgba(16,32,43,.05) 0 10px, transparent 10px 20px);
+  text-align: left;
+}
+.bild__titel { font-family: var(--schrift-display); font-weight: 700; font-size: 1.02rem; }
+.bild__motiv { font-size: .85rem; color: var(--tinte-weich); max-width: 34rem; }
+.bild__datei {
+  font-family: var(--schrift-daten); font-size: .78rem; font-weight: 600;
+  color: #C0392B; background: #fff; display: inline-block;
+  padding: .18rem .45rem; border-radius: 5px; border: 1px solid #F0BDB6;
+  align-self: flex-start; word-break: break-all;
+}
+.bild figcaption, .grafik figcaption {
+  font-size: .85rem; color: var(--tinte-weich);
+  padding: .6rem .9rem; border-top: 1px solid var(--linie); background: var(--weiss);
+}
+
+/* ---------- Grafiken ---------- */
+.grafik {
+  margin: 1.4rem 0; background: var(--weiss);
+  border: 1px solid var(--linie); border-radius: var(--rand);
+  overflow: hidden; box-shadow: var(--schatten);
+}
+.grafik__buehne { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.grafik__buehne > svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.grafik__wisch { display: none; margin: 0; }
+.grafik__kopf {
+  font-family: var(--schrift-daten); font-size: .74rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--tinte-weich);
+  padding: .7rem .9rem .1rem;
+}
+
+/* SVG-Grundtypografie */
+svg { overflow: hidden; }
+svg text { font-family: var(--schrift-text); }
+.svg-t { font-family: var(--schrift-daten); font-size: 12.5px; fill: #2A3F4D; }
+.svg-b { font-family: var(--schrift-display); font-weight: 700; fill: #10202B; }
+
+/* ---------- Aufklappbares ---------- */
+details {
+  background: var(--weiss); border: 1px solid var(--linie);
+  border-radius: var(--rand); padding: .2rem .95rem; margin: .6rem 0;
+}
+summary {
+  cursor: pointer; font-weight: 700; padding: .7rem 0;
+  font-family: var(--schrift-display); letter-spacing: -.01em;
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+ "; color: var(--akzent-text); font-weight: 800; }
+details[open] summary::before { content: "– "; }
+details > *:last-child { margin-bottom: .8rem; }
+
+/* ---------- Tabellen ---------- */
+.tabelle { width: 100%; overflow-x: auto; margin: 1.1rem 0 .3rem; }
+.tabelle__wisch { display: none; margin: 0 0 1.1rem; }
+table { border-collapse: collapse; width: 100%; background: var(--weiss); font-size: .95rem; }
+th, td { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--linie); vertical-align: top; }
+th { font-family: var(--schrift-daten); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tinte-weich); background: var(--nebel); }
+tbody tr:last-child td { border-bottom: none; }
+
+/* ---------- Startseite ---------- */
+.hero { padding: 2.4rem 0 1rem; }
+.hero h1 { font-size: clamp(2.1rem, 7vw, 3.6rem); }
+.hero__zeile {
+  font-family: var(--schrift-daten); font-size: .78rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--tinte-weich);
+  margin: 0 0 1rem;
+}
+.karten { display: grid; gap: .9rem; grid-template-columns: 1fr; margin: 1.4rem 0 2rem; padding: 0; list-style: none; }
+.karte {
+  display: block; text-decoration: none; color: var(--tinte);
+  background: var(--weiss); border: 1px solid var(--linie);
+  border-left: 6px solid var(--kf, var(--akzent));
+  border-radius: var(--rand); padding: 1rem 1.1rem;
+  box-shadow: var(--schatten); transition: transform .15s, box-shadow .15s;
+}
+.karte:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -14px rgba(16,32,43,.45); }
+.karte__nr {
+  font-family: var(--schrift-daten); font-size: .74rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--kft, var(--akzent-text));
+}
+.karte h2 { font-size: 1.2rem; margin: .15rem 0 .3rem; }
+.karte p { font-size: .93rem; color: var(--tinte-weich); margin: 0; }
+.karte__halte { font-family: var(--schrift-daten); font-size: .78rem; color: var(--tinte-weich); margin-top: .5rem; }
+
+/* ---------- Seitenwechsel unten ---------- */
+.seitenwechsel {
+  max-width: var(--breite); margin: 0 auto; padding: 0 1.1rem 2.4rem;
+  display: grid; gap: .7rem; grid-template-columns: 1fr;
+}
+.wechsel {
+  display: flex; align-items: center; gap: .8rem;
+  background: var(--weiss); border: 1px solid var(--linie);
+  border-radius: var(--rand); padding: .85rem 1rem;
+  text-decoration: none; color: var(--tinte); box-shadow: var(--schatten);
+}
+.wechsel:hover { border-color: var(--akzent); }
+.wechsel__pfeil { font-family: var(--schrift-display); font-size: 1.3rem; font-weight: 800; color: var(--akzent-text); }
+.wechsel__text small {
+  display: block; font-family: var(--schrift-daten); font-size: .74rem;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--tinte-weich);
+}
+.wechsel__text { min-width: 0; }
+.wechsel__text b { font-family: var(--schrift-display); font-weight: 700; letter-spacing: -.01em; }
+.wechsel__pfeil { flex: none; }
+.wechsel--weiter { justify-content: flex-end; text-align: right; }
+.wechsel--weiter .wechsel__pfeil { order: 2; }
+
+/* ---------- Fuß ---------- */
+.fuss {
+  background: var(--tinte); color: #B9C8D1; padding: 2rem 1.1rem 2.4rem;
+  font-size: .9rem;
+}
+.fuss__innen { max-width: var(--breite); margin: 0 auto; }
+.fuss a { color: #9FD3E0; }
+.fuss p { margin: 0 0 .5rem; }
+
+/* ---------- Nach-oben ---------- */
+.nachoben {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 30;
+  background: var(--tinte); color: #fff; border: none;
+  width: 2.7rem; height: 2.7rem; border-radius: 50%;
+  font-size: 1.1rem; cursor: pointer; display: none;
+  box-shadow: 0 6px 18px -6px rgba(16,32,43,.6);
+}
+.nachoben.sichtbar { display: block; }
+
+/* ---------- Handy: Grafiken bleiben lesbar ---------- */
+@media (max-width: 50rem) {
+  /* Grafiken in Originalgröße zeigen, statt die Schrift kleinzurechnen.
+     Dafür darf die Bühne seitlich gescrollt werden. */
+  .grafik__buehne > svg { width: 760px; max-width: none; }
+  .grafik__wisch, .tabelle__wisch {
+    display: block;
+    font-family: var(--schrift-daten); font-size: .74rem; letter-spacing: .04em;
+    color: var(--tinte-weich); padding: .45rem .9rem .1rem;
+  }
+  .kurz, .sprech, .regie, .spitze, .merke, .achtung { padding-left: .95rem; padding-right: .95rem; }
+  .sprech p { font-size: 1.05rem; }
+  .zahlen li { flex: 1 1 8rem; min-width: 0; }
+  h1 { hyphens: auto; }
+}
+
+/* ---------- Größere Schirme ---------- */
+@media (min-width: 46rem) {
+  body { font-size: 1.09rem; }
+  .karten { grid-template-columns: 1fr 1fr; }
+  .seitenwechsel { grid-template-columns: 1fr 1fr; }
+  .seitenwechsel .wechsel--start { grid-column: 1 / -1; }
+  main { padding-bottom: 3.5rem; }
+  .strecke { padding-left: 2.6rem; }
+  .halt::before { left: -2.6rem; }
+}
+
+@media (min-width: 62rem) {
+  .menue-schalter { display: none; }
+  .menue {
+    display: block; position: static; background: none; border: none;
+    box-shadow: none; padding: 0; margin-left: auto;
+    max-height: none; overflow: visible; min-width: 0; flex: 1 1 auto;
+  }
+  .menue ul {
+    display: flex; flex-wrap: wrap; justify-content: flex-end;
+    gap: .1rem .15rem; margin: 0;
+  }
+  .menue li + li { border: none; }
+  .menue a {
+    padding: .38rem .5rem; font-size: .82rem; border-radius: 7px;
+    white-space: nowrap;
+  }
+  .menue a:hover { background: var(--nebel); }
+  .menue a[aria-current="page"] { background: var(--akzent-hell); }
+  /* Auf dem Desktop trägt die Kurzform, die Langform bleibt für Vorlesesoftware */
+  .menue__lang {
+    position: absolute; width: 1px; height: 1px;
+    clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+  }
+  .menue__kurz { margin-left: 0; color: inherit; font-family: var(--schrift-text); font-size: .84rem; }
+  .menue .pkt { display: none; }
+}
+
+/* ---------- Druck ---------- */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; font-size: 10.5pt; }
+  .kopf, .linienband, .seitenwechsel, .nachoben, .fuss, .bild, .halte-liste, .menue { display: none !important; }
+  .grafik { break-inside: avoid; box-shadow: none; }
+  .grafik__buehne { overflow: visible; }
+  .grafik__buehne > svg { width: 100%; max-width: 100%; }
+  .grafik__wisch, .tabelle__wisch { display: none !important; }
+  details { break-inside: avoid; }
+  details > div, details > p { display: block !important; }
+  .halt { break-inside: avoid; margin-bottom: 1.2rem; }
+  .sprech, .regie, .spitze, .kurz, .merke, .achtung { break-inside: avoid; }
+  .merke { background: #fff; color: #000; border: 1px solid #000; }
+  .merke__kopf { color: #000; }
+  a { text-decoration: none; color: #000; }
+  main { max-width: none; padding: 0; }
+  .drucken-aus { display: none !important; }
+}
