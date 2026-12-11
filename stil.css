@@ -345,6 +345,7 @@ strong { font-weight: 700; }
 }
 .grafik__buehne { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
 .grafik__buehne > svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.grafik__buehne > img { display: block; width: 100%; height: auto; }
 .grafik__wisch { display: none; margin: 0; }
 .grafik__kopf {
   font-family: var(--schrift-daten); font-size: .74rem; font-weight: 700;
@@ -453,6 +454,7 @@ tbody tr:last-child td { border-bottom: none; }
   /* Grafiken in Originalgröße zeigen, statt die Schrift kleinzurechnen.
      Dafür darf die Bühne seitlich gescrollt werden. */
   .grafik__buehne > svg { width: 760px; max-width: none; }
+  .grafik__buehne > img { width: 900px; max-width: none; }
   .grafik__wisch, .tabelle__wisch {
     display: block;
     font-family: var(--schrift-daten); font-size: .74rem; letter-spacing: .04em;
@@ -509,7 +511,7 @@ tbody tr:last-child td { border-bottom: none; }
   .kopf, .linienband, .seitenwechsel, .nachoben, .fuss, .bild, .halte-liste, .menue { display: none !important; }
   .grafik { break-inside: avoid; box-shadow: none; }
   .grafik__buehne { overflow: visible; }
-  .grafik__buehne > svg { width: 100%; max-width: 100%; }
+  .grafik__buehne > svg, .grafik__buehne > img { width: 100%; max-width: 100%; }
   .grafik__wisch, .tabelle__wisch { display: none !important; }
   details { break-inside: avoid; }
   details > div, details > p { display: block !important; }
